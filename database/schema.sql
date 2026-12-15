@@ -63,3 +63,6 @@ CREATE INDEX idx_bugs_project_status ON bugs(project_id, status);
 CREATE INDEX idx_bugs_assignee ON bugs(assignee_id);
 CREATE INDEX idx_comments_bug ON comments(bug_id);
 CREATE INDEX idx_history_bug ON bughistory(bug_id);
+CREATE INDEX IF NOT EXISTS idx_bugs_status ON bugs(status);
+CREATE INDEX IF NOT EXISTS idx_bugs_priority ON bugs(priority);
+CREATE INDEX IF NOT EXISTS idx_bugs_project_id ON bugs(project_id);

@@ -24,7 +24,7 @@ try {
         $pdo->exec("ALTER TABLE bugs ADD COLUMN actual_result TEXT NOT NULL DEFAULT ''");
         $pdo->exec('PRAGMA user_version = 3');
         $pdo->commit();
-    } elseif ($version !== 3 && $version !== 4) {
+    } elseif ($version !== 3 && $version !== 4 && $version !== 5) {
         throw new RuntimeException('Неизвестная версия схемы');
     }
     if ($version >= 1 && $version <= 3) {
@@ -38,7 +38,13 @@ try {
         $pdo->commit();
         $pdo->exec('PRAGMA foreign_keys = ON');
     }
-    echo "База BugHunter готова. Версия схемы 4." . PHP_EOL;
+    if ($version < 5) {
+        $pdo->beginTransaction();
+        $pdo->exec((string) file_get_contents(dirname(__DIR__) . '/database/migrate5.sql'));
+        $pdo->exec('PRAGMA user_version = 5');
+        $pdo->commit();
+    }
+    echo "База BugHunter готова. Версия схемы 5." . PHP_EOL;
 } catch (Throwable $error) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();

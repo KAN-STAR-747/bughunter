@@ -4,7 +4,7 @@
 <title>Дефекты · BugHunter</title><link rel="stylesheet" href="/style.css">
 </head><body>
 <header><div class="wrap bar"><a class="brand" href="/">Bug<span>Hunter</span></a>
-<nav><a href="/?page=dashboard">Рабочая область</a><a href="/?page=projects">Проекты</a><a href="/?page=bugs">Дефекты</a></nav>
+<nav><a href="/?page=dashboard">Аналитика</a><a href="/?page=projects">Проекты</a><a href="/?page=bugs">Дефекты</a></nav>
 </div></header>
 <main class="wrap">
 <p class="eyebrow">Журнал дефектов</p>
@@ -15,7 +15,9 @@
 <?php foreach ($errors as $error): ?><p class="error" role="alert"><?= escape($error) ?></p><?php endforeach; ?>
 <?php if ($page === 'bugs'): ?>
     <?php if ($user['role'] !== 'customer'): ?><p><a class="button" href="/?page=bug-create">Зарегистрировать дефект</a></p><?php endif; ?>
-    <?php if (!$bugs): ?><section class="panel">Дефектов пока нет.</section><?php endif; ?>
+    <?php require dirname(__DIR__) . '/views/search-form.php'; ?>
+    <p class="muted">Найдено дефектов — <?= (int) $result['total'] ?>.</p>
+    <?php if (!$bugs): ?><section class="panel">По заданным условиям дефектов нет.</section><?php endif; ?>
     <?php foreach ($bugs as $item): ?>
     <article class="panel">
         <p class="eyebrow">#<?= (int) $item['id'] ?> · <?= escape($item['project_name']) ?></p>
@@ -24,6 +26,13 @@
         <span class="badge"><?= escape($item['priority']) ?></span> <span class="badge"><?= escape($item['status']) ?></span>
     </article>
     <?php endforeach; ?>
+    <?php if ($result['pages'] > 1): ?>
+    <nav class="pagination" aria-label="Страницы результатов">
+        <?php if ($result['page'] > 1): ?><a href="<?= escape(searchUrl($filters, ['p' => $result['page'] - 1])) ?>">← Назад</a><?php endif; ?>
+        <span>Страница <?= (int) $result['page'] ?> из <?= (int) $result['pages'] ?></span>
+        <?php if ($result['page'] < $result['pages']): ?><a href="<?= escape(searchUrl($filters, ['p' => $result['page'] + 1])) ?>">Далее →</a><?php endif; ?>
+    </nav>
+    <?php endif; ?>
 <?php elseif ($page === 'bug-view' && $bug): ?>
     <article class="panel">
         <h2><?= escape($bug['title']) ?></h2>

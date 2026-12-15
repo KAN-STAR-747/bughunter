@@ -15,14 +15,6 @@ function bugById(int $id): ?array
     return $stmt->fetch() ?: null;
 }
 
-function bugList(array $user): array
-{
-    $sql = 'SELECT b.id, b.title, b.priority, b.status, b.created_at, b.reporter_id,
-        p.name AS project_name, u.name AS author_name FROM bugs b
-        JOIN projects p ON p.id = b.project_id JOIN users u ON u.id = b.reporter_id';
-    return database()->query($sql . ' ORDER BY b.id DESC')->fetchAll();
-}
-
 function saveBug(?int $id, array $user, array $data): void
 {
     $pdo = database();
@@ -150,7 +142,17 @@ function bugPage(string $page, array $user): void
         }
     }
     if ($page === 'bugs') {
-        $bugs = bugList($user);
+        try {
+            $filters = searchFilters($_GET);
+        } catch (InvalidArgumentException $error) {
+            http_response_code(400);
+            $errors[] = $error->getMessage();
+            $filters = searchFilters([]);
+        }
+        $result = searchBugs($filters);
+        $bugs = $result['rows'];
+        $projects = database()->query('SELECT id,name FROM projects ORDER BY name')->fetchAll();
+        $people = database()->query('SELECT id,name FROM users ORDER BY name')->fetchAll();
     }
     if ($page === 'bug-view' && $bug) {
         [$comments, $history] = bugDiscussion((int) $id);
