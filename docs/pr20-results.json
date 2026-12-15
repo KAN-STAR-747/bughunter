@@ -1,0 +1,332 @@
+[
+  {
+    "case": "Доступ гостя к панели",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Неверный пароль",
+    "expected": "200",
+    "actual": "200",
+    "passed": true
+  },
+  {
+    "case": "Дубликат email",
+    "expected": "200",
+    "actual": "200",
+    "passed": true
+  },
+  {
+    "case": "Регистрация",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Роль из POST игнорируется",
+    "expected": "[('tester',)]",
+    "actual": "[('tester',)]",
+    "passed": true
+  },
+  {
+    "case": "CSRF входа",
+    "expected": "400",
+    "actual": "400",
+    "passed": true
+  },
+  {
+    "case": "Вход с новой учётной записью",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Выход",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Сессия завершена",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Заказчик не создаёт проект",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "Подмена ID проекта",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "Подмена ID проекта при POST",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "Создание проекта",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Просмотр проекта",
+    "expected": "200",
+    "actual": "200",
+    "passed": true
+  },
+  {
+    "case": "Редактирование проекта",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Администратор редактирует чужой проект",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Запрет удаления проекта с дефектами",
+    "expected": "409",
+    "actual": "409",
+    "passed": true
+  },
+  {
+    "case": "Удаление пустого проекта",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "CSRF проекта",
+    "expected": "400",
+    "actual": "400",
+    "passed": true
+  },
+  {
+    "case": "Создание дефекта",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Проверка проекта дефекта",
+    "expected": "422",
+    "actual": "422",
+    "passed": true
+  },
+  {
+    "case": "Заказчик не создаёт дефект",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "Разработчик не создаёт дефект",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "Назначить можно только разработчика",
+    "expected": "422",
+    "actual": "422",
+    "passed": true
+  },
+  {
+    "case": "Разработчик не меняет назначение",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "Подмена ID дефекта при редактировании",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "Подмена ID дефекта при POST",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "Администратор редактирует дефект",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "HTML в карточке экранирован",
+    "expected": "True",
+    "actual": "True",
+    "passed": true
+  },
+  {
+    "case": "Несуществующая карточка",
+    "expected": "404",
+    "actual": "404",
+    "passed": true
+  },
+  {
+    "case": "Допустимый переход",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Недопустимый переход",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "CSRF смены статуса",
+    "expected": "400",
+    "actual": "400",
+    "passed": true
+  },
+  {
+    "case": "Заказчик не меняет статус",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "Подтверждение дефекта",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Разработчик не меняет чужой дефект",
+    "expected": "403",
+    "actual": "403",
+    "passed": true
+  },
+  {
+    "case": "Назначение разработчика",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Назначенный разработчик начинает работу",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Разработчик отмечает исправление",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Тестер закрывает дефект",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "История содержит пять переходов",
+    "expected": "5",
+    "actual": "5",
+    "passed": true
+  },
+  {
+    "case": "Пустой комментарий отклонён",
+    "expected": "422",
+    "actual": "422",
+    "passed": true
+  },
+  {
+    "case": "Комментарий заказчика",
+    "expected": "303",
+    "actual": "303",
+    "passed": true
+  },
+  {
+    "case": "Автор и дата комментария",
+    "expected": "[('customer@example.test', 1)]",
+    "actual": "[('customer@example.test', 1)]",
+    "passed": true
+  },
+  {
+    "case": "XSS комментария экранирован",
+    "expected": "True",
+    "actual": "True",
+    "passed": true
+  },
+  {
+    "case": "CSRF комментария",
+    "expected": "400",
+    "actual": "400",
+    "passed": true
+  },
+  {
+    "case": "SQLi в поиске",
+    "expected": "True",
+    "actual": "True",
+    "passed": true
+  },
+  {
+    "case": "SQLi в сортировке",
+    "expected": "400",
+    "actual": "400",
+    "passed": true
+  },
+  {
+    "case": "Некорректный фильтр",
+    "expected": "400",
+    "actual": "400",
+    "passed": true
+  },
+  {
+    "case": "Пагинация",
+    "expected": "True",
+    "actual": "True",
+    "passed": true
+  },
+  {
+    "case": "Комбинация фильтров",
+    "expected": "True",
+    "actual": "True",
+    "passed": true
+  },
+  {
+    "case": "Dashboard совпадает с SQLite",
+    "expected": "True",
+    "actual": "True",
+    "passed": true
+  },
+  {
+    "case": "Целостность SQLite",
+    "expected": "[('ok',)]",
+    "actual": "[('ok',)]",
+    "passed": true
+  },
+  {
+    "case": "Внешние ключи SQLite",
+    "expected": "[]",
+    "actual": "[]",
+    "passed": true
+  },
+  {
+    "case": "Допустимые статусы и приоритеты",
+    "expected": "0",
+    "actual": "0",
+    "passed": true
+  }
+]

@@ -22,7 +22,7 @@
     } ?></h1>
     <?php foreach ($errors as $error): ?><p class="error" role="alert"><?= escape($error) ?></p><?php endforeach; ?>
     <?php if ($page === 'projects'): ?>
-        <p><a class="button" href="/?page=project-new">Создать проект</a></p>
+        <?php if (canCreateProject($user)): ?><p><a class="button" href="/?page=project-new">Создать проект</a></p><?php endif; ?>
         <?php if (!$projects): ?><section class="panel">Проектов пока нет.</section><?php endif; ?>
         <?php foreach ($projects as $item): ?>
             <article class="panel">

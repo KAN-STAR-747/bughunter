@@ -6,6 +6,16 @@ function canManageBug(array $bug, array $user): bool
     return $user['role'] === 'admin' || ($user['role'] !== 'customer' && (int) $bug['reporter_id'] === (int) $user['id']);
 }
 
+function canCreateBug(array $user): bool
+{
+    return in_array($user['role'], ['tester', 'admin'], true);
+}
+
+function canAssignBug(array $user): bool
+{
+    return in_array($user['role'], ['tester', 'admin'], true);
+}
+
 function bugById(int $id): ?array
 {
     $stmt = database()->prepare('SELECT b.*, p.name AS project_name, u.name AS author_name,
@@ -17,6 +27,9 @@ function bugById(int $id): ?array
 
 function saveBug(?int $id, array $user, array $data): void
 {
+    if ($id === null && !canCreateBug($user)) {
+        throw new RuntimeException('Недостаточно прав.');
+    }
     $pdo = database();
     $pdo->beginTransaction();
     try {
@@ -58,7 +71,7 @@ function bugPage(string $page, array $user): void
     $history = [];
     $nextStatuses = [];
     $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-    if ($page === 'bug-create' && $user['role'] === 'customer') {
+    if ($page === 'bug-create' && !canCreateBug($user)) {
         http_response_code(403);
         $errors[] = 'Недостаточно прав.';
     }
@@ -112,11 +125,18 @@ function bugPage(string $page, array $user): void
             if (!$project || !$stmt->fetchColumn()) {
                 $errors[] = 'Выберите существующий проект.';
             }
-            if ($assignee !== null) {
-                $stmt = $pdo->prepare('SELECT 1 FROM users WHERE id = ?');
+            if (!canAssignBug($user)) {
+                $currentAssignee = $bug['assignee_id'] ?? null;
+                if ($data['assignee'] !== '' && (string) $currentAssignee !== $data['assignee']) {
+                    http_response_code(403);
+                    $errors[] = 'Недостаточно прав для назначения исполнителя.';
+                }
+                $assignee = $currentAssignee;
+            } elseif ($assignee !== null) {
+                $stmt = $pdo->prepare("SELECT 1 FROM users WHERE id = ? AND role = 'developer'");
                 $stmt->execute([$assignee ?: 0]);
                 if (!$assignee || !$stmt->fetchColumn()) {
-                    $errors[] = 'Исполнитель не найден.';
+                    $errors[] = 'Выберите существующего разработчика.';
                 }
             }
             foreach (['title' => 200, 'description' => 5000, 'steps' => 5000, 'expected_result' => 2000, 'actual_result' => 2000] as $key => $limit) {
@@ -135,7 +155,7 @@ function bugPage(string $page, array $user): void
                 saveBug($page === 'bug-edit' ? (int) $id : null, $user, $data);
                 go('bugs');
             }
-            http_response_code(422);
+            if (http_response_code() !== 403) { http_response_code(422); }
         } else {
             http_response_code(405);
             $errors[] = 'Метод не поддерживается.';
@@ -156,11 +176,11 @@ function bugPage(string $page, array $user): void
     }
     if ($page === 'bug-view' && $bug) {
         [$comments, $history] = bugDiscussion((int) $id);
-        $nextStatuses = allowedStatuses($bug['status'], $user['role']);
+        $nextStatuses = allowedBugStatuses($bug, $user);
     }
     if (in_array($page, ['bug-create','bug-edit'], true)) {
         $projects = projectList();
-        $assignees = database()->query('SELECT id,name FROM users ORDER BY name')->fetchAll();
+        $assignees = database()->query("SELECT id,name FROM users WHERE role='developer' ORDER BY name")->fetchAll();
         if (!$data && $bug) {
             $data = $bug;
             $data['project'] = $bug['project_id'];

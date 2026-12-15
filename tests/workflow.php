@@ -10,7 +10,7 @@ try {
         (1,'t@example.test','Tester','x','tester'),(2,'d@example.test','Developer','x','developer'),
         (3,'a@example.test','Admin','x','admin'),(4,'c@example.test','Customer','x','customer')");
     $pdo->exec("INSERT INTO projects (id,owner_id,name) VALUES (1,1,'Project')");
-    $pdo->exec("INSERT INTO bugs (id,project_id,reporter_id,title,description,priority) VALUES (1,1,1,'Bug','Details','high')");
+    $pdo->exec("INSERT INTO bugs (id,project_id,reporter_id,assignee_id,title,description,priority) VALUES (1,1,1,2,'Bug','Details','high')");
     $t=['id'=>1,'role'=>'tester']; $d=['id'=>2,'role'=>'developer'];
     $a=['id'=>3,'role'=>'admin']; $c=['id'=>4,'role'=>'customer'];
     $check = static function (bool $ok, string $label): void {

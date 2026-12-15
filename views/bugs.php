@@ -14,7 +14,7 @@
 } ?></h1>
 <?php foreach ($errors as $error): ?><p class="error" role="alert"><?= escape($error) ?></p><?php endforeach; ?>
 <?php if ($page === 'bugs'): ?>
-    <?php if ($user['role'] !== 'customer'): ?><p><a class="button" href="/?page=bug-create">Зарегистрировать дефект</a></p><?php endif; ?>
+    <?php if (canCreateBug($user)): ?><p><a class="button" href="/?page=bug-create">Зарегистрировать дефект</a></p><?php endif; ?>
     <?php require dirname(__DIR__) . '/views/search-form.php'; ?>
     <p class="muted">Найдено дефектов — <?= (int) $result['total'] ?>.</p>
     <?php if (!$bugs): ?><section class="panel">По заданным условиям дефектов нет.</section><?php endif; ?>
@@ -77,7 +77,7 @@
             · <?= escape($entry['author']) ?> · <?= escape($entry['created_at']) ?></p>
         <?php endforeach; ?>
     </section>
-<?php elseif (in_array($page, ['bug-create','bug-edit'], true) && !($page === 'bug-create' && $user['role'] === 'customer') && (!$errors || $page === 'bug-create' || $bug && canManageBug($bug, $user))): ?>
+<?php elseif (in_array($page, ['bug-create','bug-edit'], true) && !($page === 'bug-create' && !canCreateBug($user)) && (!$errors || $page === 'bug-create' || $bug && canManageBug($bug, $user))): ?>
     <section class="panel"><form method="post">
         <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
         <label>Проект<select name="project" required><option value="">Выберите проект</option>
@@ -91,9 +91,9 @@
         <?php foreach (['critical'=>'Critical','high'=>'High','medium'=>'Medium','low'=>'Low'] as $key=>$label): ?>
             <option value="<?= $key ?>" <?= ($data['priority'] ?? 'medium') === $key ? 'selected' : '' ?>><?= $label ?></option>
         <?php endforeach; ?></select></label>
-        <label>Исполнитель<select name="assignee"><option value="">Не назначен</option>
+        <?php if (canAssignBug($user)): ?><label>Исполнитель<select name="assignee"><option value="">Не назначен</option>
         <?php foreach ($assignees as $person): ?><option value="<?= (int) $person['id'] ?>" <?= (int) ($data['assignee'] ?? 0) === (int) $person['id'] ? 'selected' : '' ?>><?= escape($person['name']) ?></option><?php endforeach; ?>
-        </select></label>
+        </select></label><?php endif; ?>
         <button>Сохранить</button>
     </form></section>
 <?php endif; ?>

@@ -12,7 +12,13 @@ function projectById(int $id): ?array
 
 function canManageProject(array $project, array $user): bool
 {
-    return $user['role'] === 'admin' || ($project['owner_id'] !== null && (int) $project['owner_id'] === (int) $user['id']);
+    return $user['role'] === 'admin' || ($user['role'] !== 'customer'
+        && $project['owner_id'] !== null && (int) $project['owner_id'] === (int) $user['id']);
+}
+
+function canCreateProject(array $user): bool
+{
+    return in_array($user['role'], ['tester', 'developer', 'admin'], true);
 }
 
 function projectList(): array
@@ -24,20 +30,24 @@ function projectList(): array
 
 function projectSave(?int $id, array $user, string $name, string $description): void
 {
+    if ($id === null && !canCreateProject($user)) {
+        throw new RuntimeException('Недостаточно прав.');
+    }
     if ($id === null) {
         $stmt = database()->prepare('INSERT INTO projects (name, description, owner_id) VALUES (?, ?, ?)');
         $stmt->execute([$name, $description, $user['id']]);
     } else {
-        $stmt = database()->prepare("UPDATE projects SET name = ?, description = ? WHERE id = ? AND (owner_id = ? OR ? = 'admin')");
-        $stmt->execute([$name, $description, $id, $user['id'], $user['role']]);
+        $stmt = database()->prepare("UPDATE projects SET name = ?, description = ? WHERE id = ? AND
+            ((owner_id = ? AND ? <> 'customer') OR ? = 'admin')");
+        $stmt->execute([$name, $description, $id, $user['id'], $user['role'], $user['role']]);
     }
 }
 
 function projectDelete(int $id, array $user): bool
 {
-    $stmt = database()->prepare("DELETE FROM projects WHERE id = ? AND (owner_id = ? OR ? = 'admin')
+    $stmt = database()->prepare("DELETE FROM projects WHERE id = ? AND ((owner_id = ? AND ? <> 'customer') OR ? = 'admin')
         AND NOT EXISTS (SELECT 1 FROM bugs WHERE project_id = projects.id)");
-    $stmt->execute([$id, $user['id'], $user['role']]);
+    $stmt->execute([$id, $user['id'], $user['role'], $user['role']]);
     return $stmt->rowCount() === 1;
 }
 
@@ -47,6 +57,10 @@ function projectPage(string $page, array $user): void
     $project = null;
     $projects = [];
     $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($page === 'project-new' && !canCreateProject($user)) {
+        http_response_code(403);
+        $errors[] = 'Недостаточно прав.';
+    }
     if (in_array($page, ['project-view', 'project-edit', 'project-delete'], true)) {
         $project = $id ? projectById($id) : null;
         if (!$project) {
