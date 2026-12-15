@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require dirname(__DIR__) . '/src/auth.php';
 require dirname(__DIR__) . '/src/projects.php';
+require dirname(__DIR__) . '/src/bugs.php';
 session_set_cookie_params([
     'httponly' => true,
     'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
@@ -36,6 +37,13 @@ $bugs = [];
 $projects = [];
 try {
     $user = currentUser();
+    if (in_array($page, ['bugs', 'bug-create', 'bug-view', 'bug-edit'], true)) {
+        if (!$user) {
+            go('login');
+        }
+        bugPage($page, $user);
+        exit;
+    }
     if (in_array($page, ['projects', 'project-new', 'project-view', 'project-edit', 'project-delete'], true)) {
         if (!$user) {
             go('login');
@@ -43,7 +51,7 @@ try {
         projectPage($page, $user);
         exit;
     }
-    if (!in_array($page, ['register', 'login', 'dashboard', 'logout', 'create', 'status', 'project'], true)) {
+    if (!in_array($page, ['register', 'login', 'dashboard', 'logout', 'status', 'project'], true)) {
         http_response_code(404);
         $page = 'missing';
     }

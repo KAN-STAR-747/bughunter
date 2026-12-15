@@ -13,6 +13,7 @@
     <?php if ($user): ?>
         <a href="/?page=dashboard">Рабочая область</a>
         <a href="/?page=projects">Проекты</a>
+        <a href="/?page=bugs">Дефекты</a>
         <form method="post" action="/?page=logout">
             <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
             <button class="secondary">Выйти</button>
@@ -43,6 +44,7 @@
             <p class="eyebrow">Рабочая область</p>
             <h1>Журнал дефектов</h1>
             <p><a class="button" href="/?page=projects">Управление проектами</a></p>
+            <p><a class="button" href="/?page=bugs">Открыть список дефектов</a></p>
             <p class="muted"><?= escape($user['name']) ?> · <?= escape($user['role']) ?></p>
         </section>
         <section class="panel">
@@ -51,7 +53,7 @@
             <?php foreach ($bugs as $bug): ?>
                 <article class="bug">
                     <p class="eyebrow">#<?= (int) $bug['id'] ?> · <?= escape($bug['project']) ?></p>
-                    <h3><?= escape($bug['title']) ?></h3>
+                    <h3><a href="/?page=bug-view&amp;id=<?= (int) $bug['id'] ?>"><?= escape($bug['title']) ?></a></h3>
                     <span class="badge"><?= escape($bug['status']) ?></span>
                     <span class="muted"><?= escape($bug['priority']) ?></span>
                     <?php if ($user['role'] === 'admin'): ?>
@@ -69,20 +71,7 @@
                 </article>
             <?php endforeach; ?>
         </section>
-        <section class="panel">
-            <h2>Новый дефект</h2>
-            <?php if (!$projects): ?><p class="muted">Сначала администратор должен создать проект.</p><?php endif; ?>
-            <form method="post" action="/?page=create">
-                <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
-                <label>Проект<select name="project" required><option value="">Выберите проект</option>
-                <?php foreach ($projects as $project): ?><option value="<?= (int) $project['id'] ?>"><?= escape($project['name']) ?></option><?php endforeach; ?>
-                </select></label>
-                <label>Заголовок<input name="title" required maxlength="200"></label>
-                <label>Описание<textarea name="description" required></textarea></label>
-                <label>Приоритет<select name="priority"><option value="low">Низкий</option><option value="medium">Средний</option><option value="high">Высокий</option><option value="critical">Критический</option></select></label>
-                <button>Создать карточку</button>
-            </form>
-        </section>
+        <p><a class="button" href="/?page=bug-create">Зарегистрировать дефект</a></p>
         <?php if ($user['role'] === 'admin'): ?>
         <section class="panel">
             <h2>Новый проект</h2>

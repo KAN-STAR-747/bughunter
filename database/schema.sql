@@ -23,6 +23,8 @@ CREATE TABLE bugs (
     title TEXT NOT NULL,
     description TEXT NOT NULL,
     steps TEXT NOT NULL DEFAULT '',
+    expected_result TEXT NOT NULL DEFAULT '',
+    actual_result TEXT NOT NULL DEFAULT '',
     priority TEXT NOT NULL CHECK (priority IN ('low', 'medium', 'high', 'critical')),
     status TEXT NOT NULL DEFAULT 'New' CHECK (status IN ('New', 'Assigned', 'In Progress', 'Fixed', 'Closed', 'Reopened')),
     attachments TEXT NOT NULL DEFAULT '[]',
