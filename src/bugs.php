@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 function canManageBug(array $bug, array $user): bool
 {
-    return $user['role'] === 'admin' || (int) $bug['reporter_id'] === (int) $user['id'];
+    return $user['role'] === 'admin' || ($user['role'] !== 'customer' && (int) $bug['reporter_id'] === (int) $user['id']);
 }
 
 function bugById(int $id): ?array
@@ -20,12 +20,7 @@ function bugList(array $user): array
     $sql = 'SELECT b.id, b.title, b.priority, b.status, b.created_at, b.reporter_id,
         p.name AS project_name, u.name AS author_name FROM bugs b
         JOIN projects p ON p.id = b.project_id JOIN users u ON u.id = b.reporter_id';
-    if ($user['role'] === 'admin') {
-        return database()->query($sql . ' ORDER BY b.id DESC')->fetchAll();
-    }
-    $stmt = database()->prepare($sql . ' WHERE b.reporter_id = ? ORDER BY b.id DESC');
-    $stmt->execute([$user['id']]);
-    return $stmt->fetchAll();
+    return database()->query($sql . ' ORDER BY b.id DESC')->fetchAll();
 }
 
 function saveBug(?int $id, array $user, array $data): void
@@ -67,13 +62,20 @@ function bugPage(string $page, array $user): void
     $projects = [];
     $assignees = [];
     $data = [];
+    $comments = [];
+    $history = [];
+    $nextStatuses = [];
     $id = filter_var($_GET['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($page === 'bug-create' && $user['role'] === 'customer') {
+        http_response_code(403);
+        $errors[] = 'Недостаточно прав.';
+    }
     if (in_array($page, ['bug-view', 'bug-edit'], true)) {
         $bug = $id ? bugById($id) : null;
         if (!$bug) {
             http_response_code(404);
             $errors[] = 'Дефект не найден.';
-        } elseif (!canManageBug($bug, $user)) {
+        } elseif ($page === 'bug-edit' && !canManageBug($bug, $user)) {
             http_response_code(403);
             $errors[] = 'Недостаточно прав.';
         }
@@ -82,6 +84,30 @@ function bugPage(string $page, array $user): void
         if (!validCsrf(input('csrf'))) {
             http_response_code(400);
             $errors[] = 'Форма устарела. Обновите страницу.';
+        } elseif ($page === 'bug-view' && $bug) {
+            $operation = input('operation');
+            if ($operation === 'comment') {
+                $body = trim(input('body'));
+                $length = preg_match_all('/./us', $body);
+                if ($length === false || $length < 1 || $length > 2000) {
+                    http_response_code(422);
+                    $errors[] = 'Введите комментарий до 2000 символов.';
+                } else {
+                    addBugComment((int) $id, $user, $body);
+                    header('Location: /?page=bug-view&id=' . (int) $id, true, 303);
+                    exit;
+                }
+            } elseif ($operation === 'status') {
+                if (changeBugStatus((int) $id, $user, input('status'))) {
+                    header('Location: /?page=bug-view&id=' . (int) $id, true, 303);
+                    exit;
+                }
+                http_response_code(403);
+                $errors[] = 'Переход статуса недоступен для этой роли или состояния.';
+            } else {
+                http_response_code(400);
+                $errors[] = 'Неизвестное действие.';
+            }
         } elseif (in_array($page, ['bug-create', 'bug-edit'], true)) {
             foreach (['title','description','steps','expected_result','actual_result','priority','project','assignee'] as $key) {
                 $data[$key] = trim(input($key));
@@ -125,6 +151,10 @@ function bugPage(string $page, array $user): void
     }
     if ($page === 'bugs') {
         $bugs = bugList($user);
+    }
+    if ($page === 'bug-view' && $bug) {
+        [$comments, $history] = bugDiscussion((int) $id);
+        $nextStatuses = allowedStatuses($bug['status'], $user['role']);
     }
     if (in_array($page, ['bug-create','bug-edit'], true)) {
         $projects = projectList();

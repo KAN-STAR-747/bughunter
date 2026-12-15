@@ -14,7 +14,7 @@
 } ?></h1>
 <?php foreach ($errors as $error): ?><p class="error" role="alert"><?= escape($error) ?></p><?php endforeach; ?>
 <?php if ($page === 'bugs'): ?>
-    <p><a class="button" href="/?page=bug-create">Зарегистрировать дефект</a></p>
+    <?php if ($user['role'] !== 'customer'): ?><p><a class="button" href="/?page=bug-create">Зарегистрировать дефект</a></p><?php endif; ?>
     <?php if (!$bugs): ?><section class="panel">Дефектов пока нет.</section><?php endif; ?>
     <?php foreach ($bugs as $item): ?>
     <article class="panel">
@@ -24,7 +24,7 @@
         <span class="badge"><?= escape($item['priority']) ?></span> <span class="badge"><?= escape($item['status']) ?></span>
     </article>
     <?php endforeach; ?>
-<?php elseif ($page === 'bug-view' && $bug && !$errors): ?>
+<?php elseif ($page === 'bug-view' && $bug): ?>
     <article class="panel">
         <h2><?= escape($bug['title']) ?></h2>
         <p class="muted">Проект: <?= escape($bug['project_name']) ?> · Автор: <?= escape($bug['author_name']) ?></p>
@@ -33,9 +33,42 @@
         <?php foreach (['description'=>'Описание','steps'=>'Шаги воспроизведения','expected_result'=>'Ожидаемый результат','actual_result'=>'Фактический результат'] as $key=>$label): ?>
             <h3><?= $label ?></h3><p><?= nl2br(escape($bug[$key] ?: 'Не указано')) ?></p>
         <?php endforeach; ?>
-        <a class="button" href="/?page=bug-edit&amp;id=<?= (int) $bug['id'] ?>">Редактировать</a>
+        <?php if (canManageBug($bug, $user)): ?>
+            <a class="button" href="/?page=bug-edit&amp;id=<?= (int) $bug['id'] ?>">Редактировать</a>
+        <?php endif; ?>
     </article>
-<?php elseif (in_array($page, ['bug-create','bug-edit'], true) && (!$errors || $page === 'bug-create' || $bug && canManageBug($bug, $user))): ?>
+    <?php if ($nextStatuses): ?>
+    <section class="panel"><h2>Смена статуса</h2>
+        <form method="post">
+            <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
+            <input type="hidden" name="operation" value="status">
+            <label>Следующий статус<select name="status" required>
+                <?php foreach ($nextStatuses as $status): ?><option><?= escape($status) ?></option><?php endforeach; ?>
+            </select></label>
+            <button>Изменить статус</button>
+        </form>
+    </section>
+    <?php endif; ?>
+    <section class="panel"><h2>Комментарии</h2>
+        <?php foreach ($comments as $comment): ?>
+            <article class="bug"><p class="muted"><?= escape($comment['author']) ?> · <?= escape($comment['created_at']) ?></p>
+            <p><?= nl2br(escape($comment['body'])) ?></p></article>
+        <?php endforeach; ?>
+        <form method="post">
+            <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
+            <input type="hidden" name="operation" value="comment">
+            <label>Комментарий<textarea name="body" required maxlength="2000"></textarea></label>
+            <button>Добавить комментарий</button>
+        </form>
+    </section>
+    <section class="panel"><h2>История статусов</h2>
+        <?php if (!$history): ?><p class="muted">Изменений статуса пока нет.</p><?php endif; ?>
+        <?php foreach ($history as $entry): ?>
+            <p><?= escape($entry['old_status']) ?> → <?= escape($entry['new_status']) ?>
+            · <?= escape($entry['author']) ?> · <?= escape($entry['created_at']) ?></p>
+        <?php endforeach; ?>
+    </section>
+<?php elseif (in_array($page, ['bug-create','bug-edit'], true) && !($page === 'bug-create' && $user['role'] === 'customer') && (!$errors || $page === 'bug-create' || $bug && canManageBug($bug, $user))): ?>
     <section class="panel"><form method="post">
         <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
         <label>Проект<select name="project" required><option value="">Выберите проект</option>

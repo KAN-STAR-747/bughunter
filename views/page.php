@@ -56,18 +56,6 @@
                     <h3><a href="/?page=bug-view&amp;id=<?= (int) $bug['id'] ?>"><?= escape($bug['title']) ?></a></h3>
                     <span class="badge"><?= escape($bug['status']) ?></span>
                     <span class="muted"><?= escape($bug['priority']) ?></span>
-                    <?php if ($user['role'] === 'admin'): ?>
-                        <form method="post" action="/?page=status">
-                            <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
-                            <input type="hidden" name="id" value="<?= (int) $bug['id'] ?>">
-                            <label>Статус<select name="status">
-                            <?php foreach (['New', 'Assigned', 'In Progress', 'Fixed', 'Closed', 'Reopened'] as $status): ?>
-                                <option <?= $status === $bug['status'] ? 'selected' : '' ?>><?= escape($status) ?></option>
-                            <?php endforeach; ?>
-                            </select></label>
-                            <button class="secondary">Сохранить</button>
-                        </form>
-                    <?php endif; ?>
                 </article>
             <?php endforeach; ?>
         </section>

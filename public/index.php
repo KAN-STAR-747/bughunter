@@ -4,6 +4,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/src/auth.php';
 require dirname(__DIR__) . '/src/projects.php';
 require dirname(__DIR__) . '/src/bugs.php';
+require dirname(__DIR__) . '/src/workflow.php';
 session_set_cookie_params([
     'httponly' => true,
     'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
@@ -51,7 +52,7 @@ try {
         projectPage($page, $user);
         exit;
     }
-    if (!in_array($page, ['register', 'login', 'dashboard', 'logout', 'status', 'project'], true)) {
+    if (!in_array($page, ['register', 'login', 'dashboard', 'logout', 'project'], true)) {
         http_response_code(404);
         $page = 'missing';
     }

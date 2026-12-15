@@ -9,7 +9,7 @@ try {
     if ($version === 0) {
         $pdo->beginTransaction();
         $pdo->exec((string) file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
-        $pdo->exec('PRAGMA user_version = 3');
+        $pdo->exec('PRAGMA user_version = 4');
         $pdo->commit();
     } elseif ($version === 1) {
         $pdo->beginTransaction();
@@ -24,10 +24,21 @@ try {
         $pdo->exec("ALTER TABLE bugs ADD COLUMN actual_result TEXT NOT NULL DEFAULT ''");
         $pdo->exec('PRAGMA user_version = 3');
         $pdo->commit();
-    } elseif ($version !== 3) {
+    } elseif ($version !== 3 && $version !== 4) {
         throw new RuntimeException('Неизвестная версия схемы');
     }
-    echo "База BugHunter готова. Версия схемы 3." . PHP_EOL;
+    if ($version >= 1 && $version <= 3) {
+        $pdo->exec('PRAGMA foreign_keys = OFF');
+        $pdo->beginTransaction();
+        $pdo->exec((string) file_get_contents(dirname(__DIR__) . '/database/migrate4.sql'));
+        if ($pdo->query('PRAGMA foreign_key_check')->fetchAll()) {
+            throw new RuntimeException('Нарушены внешние ключи после миграции');
+        }
+        $pdo->exec('PRAGMA user_version = 4');
+        $pdo->commit();
+        $pdo->exec('PRAGMA foreign_keys = ON');
+    }
+    echo "База BugHunter готова. Версия схемы 4." . PHP_EOL;
 } catch (Throwable $error) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();

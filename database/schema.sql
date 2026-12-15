@@ -26,7 +26,7 @@ CREATE TABLE bugs (
     expected_result TEXT NOT NULL DEFAULT '',
     actual_result TEXT NOT NULL DEFAULT '',
     priority TEXT NOT NULL CHECK (priority IN ('low', 'medium', 'high', 'critical')),
-    status TEXT NOT NULL DEFAULT 'New' CHECK (status IN ('New', 'Assigned', 'In Progress', 'Fixed', 'Closed', 'Reopened')),
+    status TEXT NOT NULL DEFAULT 'New' CHECK (status IN ('New', 'Review', 'Confirmed', 'Rejected', 'In Progress', 'Fixed', 'Closed')),
     attachments TEXT NOT NULL DEFAULT '[]',
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -48,6 +48,16 @@ CREATE TABLE bughistory (
     new_value TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE TABLE bug_history (
+    id INTEGER PRIMARY KEY,
+    bug_id INTEGER NOT NULL REFERENCES bugs(id),
+    actor_id INTEGER NOT NULL REFERENCES users(id),
+    old_status TEXT NOT NULL,
+    new_status TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX idx_status_history_bug ON bug_history(bug_id);
 
 CREATE INDEX idx_bugs_project_status ON bugs(project_id, status);
 CREATE INDEX idx_bugs_assignee ON bugs(assignee_id);
