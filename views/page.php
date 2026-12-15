@@ -12,6 +12,7 @@
     <nav>
     <?php if ($user): ?>
         <a href="/?page=dashboard">Рабочая область</a>
+        <a href="/?page=projects">Проекты</a>
         <form method="post" action="/?page=logout">
             <input type="hidden" name="csrf" value="<?= escape(csrfToken()) ?>">
             <button class="secondary">Выйти</button>
@@ -41,6 +42,7 @@
         <section class="intro">
             <p class="eyebrow">Рабочая область</p>
             <h1>Журнал дефектов</h1>
+            <p><a class="button" href="/?page=projects">Управление проектами</a></p>
             <p class="muted"><?= escape($user['name']) ?> · <?= escape($user['role']) ?></p>
         </section>
         <section class="panel">

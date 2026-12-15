@@ -10,6 +10,7 @@ CREATE TABLE users (
 
 CREATE TABLE projects (
     id INTEGER PRIMARY KEY,
+    owner_id INTEGER REFERENCES users(id),
     name TEXT NOT NULL,
     description TEXT NOT NULL DEFAULT ''
 );

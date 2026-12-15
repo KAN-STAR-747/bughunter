@@ -9,12 +9,17 @@ try {
     if ($version === 0) {
         $pdo->beginTransaction();
         $pdo->exec((string) file_get_contents(dirname(__DIR__) . '/database/schema.sql'));
-        $pdo->exec('PRAGMA user_version = 1');
+        $pdo->exec('PRAGMA user_version = 2');
         $pdo->commit();
-    } elseif ($version !== 1) {
+    } elseif ($version === 1) {
+        $pdo->beginTransaction();
+        $pdo->exec('ALTER TABLE projects ADD COLUMN owner_id INTEGER REFERENCES users(id)');
+        $pdo->exec('PRAGMA user_version = 2');
+        $pdo->commit();
+    } elseif ($version !== 2) {
         throw new RuntimeException('Неизвестная версия схемы');
     }
-    echo "База BugHunter готова. Версия схемы 1." . PHP_EOL;
+    echo "База BugHunter готова. Версия схемы 2." . PHP_EOL;
 } catch (Throwable $error) {
     if (isset($pdo) && $pdo->inTransaction()) {
         $pdo->rollBack();

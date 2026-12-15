@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__) . '/src/auth.php';
+require dirname(__DIR__) . '/src/projects.php';
 session_set_cookie_params([
     'httponly' => true,
     'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
@@ -35,6 +36,13 @@ $bugs = [];
 $projects = [];
 try {
     $user = currentUser();
+    if (in_array($page, ['projects', 'project-new', 'project-view', 'project-edit', 'project-delete'], true)) {
+        if (!$user) {
+            go('login');
+        }
+        projectPage($page, $user);
+        exit;
+    }
     if (!in_array($page, ['register', 'login', 'dashboard', 'logout', 'create', 'status', 'project'], true)) {
         http_response_code(404);
         $page = 'missing';
@@ -80,8 +88,8 @@ try {
             if ($name === '' || strlen($name) > 450) {
                 $errors[] = 'Введите название проекта.';
             } else {
-                $stmt = database()->prepare('INSERT INTO projects (name) VALUES (?)');
-                $stmt->execute([$name]);
+                $stmt = database()->prepare('INSERT INTO projects (name, owner_id) VALUES (?, ?)');
+                $stmt->execute([$name, $user['id']]);
                 go('dashboard');
             }
         } elseif ($page === 'status' && $user['role'] === 'admin') {
